@@ -709,6 +709,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       </div>
       <div class="preview" aria-hidden="true"><span class="dot"></span><b class="abu-nm">أبو حميد</b></div>
       <label class="switch"><input type="checkbox" id="chkAuto"><span>الاستعداد الدائم للنداء<small>مفعّل: يبقى المايك بانتظار ندائك فقط ولا يتصرف قبل أن تنادي الاسم، وتقدر تغلقه بزر الميكروفون. معطّل: يفتح عند الضغط على الميكروفون ويُغلق وحده بعد 20 ثانية صمت.</small></span></label>
+      <label class="switch"><input type="checkbox" id="chkVoice"><span>صوت المساعد<small>يرد عليك بصوت عربي سعودي إن وجد في جهازك، وإلا بأقرب صوت عربي متاح. يتوقف عن السماع وهو يتكلم.</small></span></label>
       <label class="switch"><input type="checkbox" id="chkWake"><span>لا يستجيب إلا إذا ناديته باسمه<small>يمنع تسجيل كلام الجلسة العادي بالغلط.</small></span></label>
       <label class="switch"><input type="checkbox" id="chkSmart"><span>فهم ذكي بالذكاء الاصطناعي للأوامر الغامضة<small>يُستخدم فقط لما ما يفهم المساعد الأمر بنفسه، فيرسله إلى الذكاء الاصطناعي ليفهمه. مطفأ افتراضياً، ويطلب إذنك أول مرة، ويُحسب من استخدام حسابك.</small></span></label>
 
@@ -724,6 +725,16 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       <div class="btn-row"><button class="btn btn--sm" id="valsReset" type="button">رجوع للقيم الأصلية</button></div>
     </section>
 
+    <section id="v-sug" class="view" hidden aria-label="اقتراحاتكم">
+      <h1 class="h">اقتراحاتكم</h1>
+      <p class="sub">عندك فكرة أو إضافة للتطبيق؟ اكتبها هنا وتوصلنا على الإيميل.</p>
+      <form id="sugForm" class="addpts" style="margin-top:14px">
+        <label class="pf"><span>اسمك (اختياري)</span><input id="sugName" maxlength="40" autocomplete="off"></label>
+        <label class="pf" style="margin-top:10px"><span>اقتراحك</span><textarea id="sugText" rows="6" maxlength="1500" required style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;resize:vertical"></textarea></label>
+        <button class="regbtn" id="sugBtn" type="submit" style="margin-top:12px">إرسال الاقتراح</button>
+        <p id="sugMsg" class="sub" aria-live="polite" style="margin-top:10px"></p>
+      </form>
+    </section>
     <section id="v-set" class="view" hidden aria-label="الإعدادات">
       <h1 class="h">الإعدادات</h1>
       <p class="sub">كل تغيير يظهر مباشرة ويُحفظ على هذا الجهاز.</p>
@@ -761,6 +772,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
     <button class="navbtn" type="button" data-v="calc" aria-current="page">الحاسبة</button>
     <button class="navbtn" type="button" data-v="teams">الفرق</button>
     <button class="navbtn" type="button" data-v="abu">المساعد</button>
+    <button class="navbtn" type="button" data-v="sug" id="navSug" hidden>اقتراحاتكم</button>
     <button class="navbtn" type="button" data-v="set">الإعدادات</button>
   </div>
 </nav>
@@ -1130,7 +1142,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
 
   /* ---------- state ---------- */
   var VALS_DEF = { sra: { hokm: 2, sun: 4 }, khamsin: { hokm: 5, sun: 10 }, miya: { hokm: 10, sun: 20 }, arbaa: { sun: 40 }, balot: { hokm: 2 }, kaboot: { hokm: 25, sun: 44 }, qeid: { hokm: 16, sun: 26 } };
-  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, el: 0, run: null };
+  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, voice: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, el: 0, run: null };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function load() {
     try {
@@ -1139,7 +1151,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
         var o = JSON.parse(raw), s = Object.assign(clone(DEF), o);
         if (!Array.isArray(s.names) || s.names.length !== 2) s.names = clone(DEF.names);
         if (!Array.isArray(s.scores) || s.scores.length !== 2) s.scores = [0, 0];
-        if (!Array.isArray(s.wins) || s.wins.length !== 2) s.wins = [0, 0];
+        s.wins = [0, 0];   // عدد فوز الصكات يبدأ من الصفر مع كل فتح للتطبيق، وباقي الإعدادات محفوظة
         if (!Array.isArray(s.log)) s.log = [];
         var rr = 0;   // سجل قديم بدون أرقام حلات: كل قيد يصير حلة
         s.log.forEach(function (e) { if (typeof e.r !== 'number') e.r = ++rr; else if (e.r > rr) rr = e.r; });
@@ -1554,6 +1566,40 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     el.removeAttribute('data-init');
     el.textContent = text;
     el.className = 'abu-msg' + (kind ? ' ' + kind : '');
+    if (speakOK) speak(text);
+  }
+  /* ---------- صوت المساعد (عربي سعودي من أصوات الجهاز) ---------- */
+  var speakOK = false, speakUntil = 0, voiceCache = null;
+  function pickVoice() {
+    var vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    if (!vs.length) return null;
+    var sa = vs.filter(function (v) { return /^ar[-_]SA$/i.test(v.lang); });
+    var ar = vs.filter(function (v) { return /^ar/i.test(v.lang); });
+    var pool = sa.length ? sa : ar;
+    if (!pool.length) return null;
+    var pref = pool.filter(function (v) { return /majed|maged|tarik|hamed|naayf|laila|zariyah|salma|maryam|Google/i.test(v.name); });
+    return (pref[0] || pool[0]);
+  }
+  try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { voiceCache = pickVoice(); }; } catch (e) {}
+  function isSpeaking() {
+    if (Date.now() >= speakUntil) return false;
+    try { var ss = window.speechSynthesis; return !!(ss && (ss.speaking || ss.pending)); } catch (e) { return false; }
+  }
+  function speak(text) {
+    if (!S.voice || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+    var t = String(text).split('\n')[0].replace(/[«»]/g, '').replace(/\s*·\s*/g, '، ').replace(/\+(\d)/g, 'زائد $1').trim().slice(0, 160);
+    if (!t) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      var v = voiceCache || (voiceCache = pickVoice());
+      u.lang = v ? v.lang : 'ar-SA'; if (v) u.voice = v;
+      u.rate = 1.02; u.pitch = 1; u.volume = Math.max(0.3, S.vol || 0.6);
+      speakUntil = Date.now() + 800 + t.length * 70;
+      u.onend = u.onerror = function () { speakUntil = Date.now() + 500; };
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
   }
   function heard(text) { $('#abuHeard').textContent = text ? 'سمعتك: ' + text : ''; }
   function setMic(state, text) {
@@ -1973,6 +2019,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return 380;
   }
   function onPartialText(e) {
+    if (isSpeaking()) return;   // لا يسمع نفسه
     var t = bestText(e);
     if (!t) return;
     var now = Date.now();
@@ -1992,6 +2039,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     }, stableMs(t));
   }
   function onFinalText(e) {
+    if (isSpeaking()) return;
     var txt = bestText(e);
     clearTimeout(partTimer); partTimer = 0;
     var wasDone = uttDone, done = uttText;
@@ -2010,7 +2058,27 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     bufTimer = setTimeout(function () { var b = buf; buf = ''; bufTimer = 0; if (b) handle(b, false); }, 800);
   }
 
-  function handle(raw, typed) {
+  /* ---------- محادثة خفيفة بدون إنترنت: الوقت، التاريخ، السلام، نكتة ---------- */
+  var JOKES = ['واحد قال لصاحبه: وش تسوي لو كسبنا الصكة؟ قال: أقول إني ما لعبت.', 'قال له: ليش تلعب بلوت؟ قال: عشان أخسر وأنا مرتاح.', 'اثنين يلعبون بلوت وواحد يتفرج، والمتفرج أكثرهم نصايح.'];
+  function chatReply(b) {
+    var d = new Date(), loc = 'ar-SA-u-nu-latn';
+    if (/(?:كم|وش|ايش|شو) (?:ال)?(?:ساعه|وقت)|(?:ال)?ساعه كم|كم الوقت|الوقت كم/.test(b)) {
+      return 'الساعة الحين ' + d.toLocaleTimeString('ar-SA', { hour: 'numeric', minute: '2-digit' });
+    }
+    if (/هجري/.test(b)) return 'اليوم ' + d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (/(?:اليوم|يوم) (?:وش|ايش|شو|كم|اي)|(?:وش|ايش|شو) (?:اليوم|التاريخ|تاريخ)|(?:كم|وش) التاريخ|اي يوم|التاريخ/.test(b)) {
+      return 'اليوم ' + d.toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    if (/كيف حالك|كيفك|شلونك|وش اخبارك|علومك|كيف الحال/.test(b)) return 'الحمد لله تمام، وانت كيفك؟ جاهز للصكة.';
+    if (/من انت|وش اسمك|ايش اسمك|منو انت|عرفني بنفسك/.test(b)) return 'أنا ' + an() + '، مساعدك في حاسبة البلوت. أسجل لك النقاط وأتحكم بالتطبيق.';
+    if (/شكرا|يعطيك العافيه|الله يعطيك|مشكور|تسلم/.test(b)) return 'الله يعافيك، أي خدمة.';
+    if (/^(?:السلام عليكم|سلام عليكم|سلام|هلا|هلا والله|مرحبا|اهلا|صباح الخير|مساء الخير|حياك)$/.test(b)) return /^سلام|السلام/.test(b) ? 'وعليكم السلام ورحمة الله، حياك الله.' : 'هلا والله، حياك الله. وش تبي أسجل لك؟';
+    if (/نكته|ضحكني|ضحكنا/.test(b)) return JOKES[Math.floor(Math.random() * JOKES.length)];
+    if (/وش تقدر|ايش تقدر|وش تسوي|ايش تسوي|وش تعرف/.test(b)) return 'أسجل النقاط، وأجاوبك على الوقت والتاريخ، وأغيّر الألوان والأسماء، وأفتح الصفحات.';
+    return null;
+  }
+  function handle(raw, typed) { speakOK = true; try { handle0(raw, typed); } finally { speakOK = false; } }
+  function handle0(raw, typed) {
     var text = norm(raw);
     if (!text) return;
     var now = Date.now();
@@ -2064,6 +2132,8 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (pl.intent === 'confirm' || pl.intent === 'cancel') { msg('ما عندي شيء ينتظر تأكيد.', 'warn'); return; }
     if (pl.both && pl.entries.length) { msg('ذكرت الفريقين في أمر واحد. أعطني أمراً لكل فريق.', 'warn'); sfx('err'); return; }
     if (pl.entries.length) { runPlan(pl); return; }
+    var ch = chatReply(body);
+    if (ch) { msg(ch, 'ok'); sfx('chime'); return; }
     if (smartFn && S.smart && !busy) { askClaude(raw); return; }
     msg('ما فهمت «' + String(raw).trim().slice(0, 60) + '». جرّب: «' + an() + ' سجل لنا كبوت».', 'warn');
     sfx('err');
@@ -2102,9 +2172,12 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     }, Math.min(350 * reTries, 5000));
   }
   // الإغلاق الوحيد: الخروج من الصفحة أو التطبيق
-  window.addEventListener('pagehide', function () { try { if (dict) dict.stop(); } catch (e) {} });
+  window.addEventListener('pagehide', function () { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} });
   window.addEventListener('pageshow', function () { reTries = 0; keepAlive('show'); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { reTries = 0; keepAlive('visible'); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} }   // خرجت من التطبيق: المايك يُغلق فوراً
+    else { reTries = 0; keepAlive('visible'); }
+  });
   $('#mic').addEventListener('click', function () {
     actx();
     if (!dict) return;
@@ -2232,7 +2305,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
 
   /* ---------- settings ---------- */
   function applyAnim() { $('#root').classList.toggle('still', !S.anim); }
-  [['#chkSfx', 'sfx'], ['#chkAnim', 'anim'], ['#chkAuto', 'abuAuto'], ['#chkWake', 'abuWake'], ['#chkSmart', 'smart'], ['#chkVibe', 'vibe'], ['#chkAwake', 'awake']].forEach(function (p) {
+  [['#chkSfx', 'sfx'], ['#chkAnim', 'anim'], ['#chkAuto', 'abuAuto'], ['#chkWake', 'abuWake'], ['#chkVoice', 'voice'], ['#chkSmart', 'smart'], ['#chkVibe', 'vibe'], ['#chkAwake', 'awake']].forEach(function (p) {
     var el = $(p[0]);
     el.checked = !!S[p[1]];
     el.addEventListener('change', function () {
@@ -2409,7 +2482,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     $('#awakeNote').textContent = 'غير مدعومة في هذا المتصفح.';
   }
   function syncSettingsUI() {
-    [['#chkSfx', 'sfx'], ['#chkAnim', 'anim'], ['#chkAuto', 'abuAuto'], ['#chkWake', 'abuWake'], ['#chkSmart', 'smart'], ['#chkVibe', 'vibe'], ['#chkAwake', 'awake']].forEach(function (p) { $(p[0]).checked = !!S[p[1]]; });
+    [['#chkSfx', 'sfx'], ['#chkAnim', 'anim'], ['#chkAuto', 'abuAuto'], ['#chkWake', 'abuWake'], ['#chkVoice', 'voice'], ['#chkSmart', 'smart'], ['#chkVibe', 'vibe'], ['#chkAwake', 'awake']].forEach(function (p) { $(p[0]).checked = !!S[p[1]]; });
     $('#vol').value = S.vol;
     $('#abuNameIn').value = S.abuName;
     markSw($('#bgSw'), 'bg'); markSw($('#abuSw'), 'abuColor');
@@ -2477,10 +2550,26 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     renderRules(); window.scrollTo(0, 0);
   });
 
+  /* ---------- اقتراحاتكم: تُرسل إلى الإيميل ---------- */
+  var SUGGEST_TO = '';   // ضع الإيميل هنا ليظهر تبويب «اقتراحاتكم»
+  if (SUGGEST_TO) $('#navSug').hidden = false;
+  $('#sugForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var txt = $('#sugText').value.trim(), nmv = $('#sugName').value.trim(), out = $('#sugMsg'), btn = $('#sugBtn');
+    if (!txt || !SUGGEST_TO) return;
+    btn.disabled = true; out.textContent = 'جاري الإرسال…';
+    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SUGGEST_TO), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: 'اقتراح جديد لتطبيق دبل مقفل', name: nmv || 'بدون اسم', message: txt, _template: 'table' }) })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function () { out.textContent = 'وصل اقتراحك، شكراً لك.'; $('#sugText').value = ''; sfx('chime'); })
+      .catch(function () { out.innerHTML = ''; var a = document.createElement('a'); a.href = 'mailto:' + SUGGEST_TO + '?subject=' + encodeURIComponent('اقتراح لتطبيق دبل مقفل') + '&body=' + encodeURIComponent(txt + (nmv ? '\n\n' + nmv : '')); a.textContent = 'تعذّر الإرسال، اضغط هنا لإرساله من تطبيق الإيميل'; out.appendChild(a); })
+      .then(function () { btn.disabled = false; });
+  });
+
   /* ---------- tabs ---------- */
   function showView(v) {
     curView = v;
-    ['calc', 'teams', 'abu', 'set'].forEach(function (k) { $('#v-' + k).hidden = (k !== v); });
+    ['calc', 'teams', 'abu', 'sug', 'set'].forEach(function (k) { $('#v-' + k).hidden = (k !== v); });
     $$('.navbtn').forEach(function (b) {
       if (b.getAttribute('data-v') === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -2604,6 +2693,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   try { startBtn.focus({ preventScroll: true }); } catch (e) {}
 
   /* ---------- start ---------- */
+  save();   // يثبّت تصفير عدد الفوز لهذه الجلسة
   render();
   renderRules();
   syncSettingsUI();
