@@ -734,6 +734,11 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
         <button class="regbtn" id="sugBtn" type="submit" style="margin-top:12px">إرسال الاقتراح</button>
         <p id="sugMsg" class="sub" aria-live="polite" style="margin-top:10px"></p>
       </form>
+      <h2 class="h2">تابعنا</h2>
+      <div class="actions" style="margin-top:10px">
+        <a class="btn" href="https://www.tiktok.com/@double_locked?lang=ar" target="_blank" rel="noopener">تيك توك</a>
+        <a class="btn" href="https://www.youtube.com/@Double_Locked" target="_blank" rel="noopener">يوتيوب</a>
+      </div>
     </section>
     <section id="v-set" class="view" hidden aria-label="الإعدادات">
       <h1 class="h">الإعدادات</h1>
@@ -1581,6 +1586,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var pref = pool.filter(function (v) { return /majed|maged|tarik|hamed|naayf|laila|zariyah|salma|maryam|Google/i.test(v.name); });
     return (pref[0] || pool[0]);
   }
+  try { if (window.speechSynthesis) voiceCache = pickVoice(); } catch (e) {}
   try { if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { voiceCache = pickVoice(); }; } catch (e) {}
   function isSpeaking() {
     if (Date.now() >= speakUntil) return false;
@@ -1994,7 +2000,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (pl.intent || pl.entries.length) return true;
     if (pending && pl.team !== null) return true;
     if (pending && pending.kind === 'ctl') return true;
-    return !!ctlFind(body, t, pl);
+    return !!ctlFind(body, t, pl) || !!chatReply(body);
   }
   function looksDone(t) {          // هل النص المؤقت أمر كامل ننفذه الآن؟
     var n = norm(t);
@@ -2007,6 +2013,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var pl = parse(t, [nm(0), nm(1)]);
     var cm = ctlFind(body, t, pl);
     if (cm) return cm.early;
+    if (!pl.entries.length && !pl.intent && chatReply(body)) return true;   // الأسئلة العامة تُجاب فوراً بدون انتظار النتيجة النهائية
     if (pending && pending.kind === 'ctl') return true;
     return !!(pl.intent || pl.entries.length || (pending && pl.team !== null));
   }
@@ -2014,9 +2021,10 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var tk = norm(t).split(' '), last = tk[tk.length - 1] || '';
     if (numTok(last) || /^\d+$/.test(last)) {
       var pl = parse(t, [nm(0), nm(1)]);   // رقم مجرد لفريق: قد يتبعه «ولهم 10» فننتظر أكثر ليدخلا حلة واحدة
-      return (pl.entries.length && pl.entries.every(function (e) { return !e.key; })) ? 1400 : 750;
+      return (pl.entries.length && pl.entries.every(function (e) { return !e.key; })) ? 1000 : 520;
     }
-    return 380;
+    if (chatReply(norm(t))) return 420;
+    return 240;
   }
   function onPartialText(e) {
     if (isSpeaking()) return;   // لا يسمع نفسه
@@ -2055,7 +2063,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     clearTimeout(bufTimer); bufTimer = 0; buf = '';
     if (isReady(full)) { handle(full, false); return; }
     buf = full;                     // جزء ناقص: ننتظر بقية الجملة قليلاً
-    bufTimer = setTimeout(function () { var b = buf; buf = ''; bufTimer = 0; if (b) handle(b, false); }, 800);
+    bufTimer = setTimeout(function () { var b = buf; buf = ''; bufTimer = 0; if (b) handle(b, false); }, 450);
   }
 
   /* ---------- محادثة خفيفة بدون إنترنت: الوقت، التاريخ، السلام، نكتة ---------- */
@@ -2551,7 +2559,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   });
 
   /* ---------- اقتراحاتكم: تُرسل إلى الإيميل ---------- */
-  var SUGGEST_TO = '';   // ضع الإيميل هنا ليظهر تبويب «اقتراحاتكم»
+  var SUGGEST_TO = 'doublelocked1@gmail.com';   // ضع الإيميل هنا ليظهر تبويب «اقتراحاتكم»
   if (SUGGEST_TO) $('#navSug').hidden = false;
   $('#sugForm').addEventListener('submit', function (e) {
     e.preventDefault();
