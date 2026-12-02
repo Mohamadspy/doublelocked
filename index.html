@@ -585,6 +585,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
   .top, .abu, .team, .addpts, .preview, .nav, .wincard, .btn, .qbtn, #win { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .top, .abu, .team, .addpts, .preview, .nav, .wincard { background: color-mix(in srgb, var(--navy-900) 94%, transparent); }
 }
+.credit { margin: 26px 0 96px; text-align: center; font-size: 10.5px; letter-spacing: .02em; color: var(--muted); opacity: .6; }
 </style>
 
 <div id="root" lang="ar">
@@ -770,6 +771,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       <div class="reset-wrap"><button class="btn btn--danger" id="resetSet" type="button">إعادة ضبط الإعدادات</button></div>
     </section>
   </main>
+  <p class="credit">تم صنع التطبيق من قبل <bdi dir="ltr">Magnetic Store</bdi></p>
 </div>
 
 <nav class="nav" aria-label="التنقل">
@@ -2000,7 +2002,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (pl.intent || pl.entries.length) return true;
     if (pending && pl.team !== null) return true;
     if (pending && pending.kind === 'ctl') return true;
-    return !!ctlFind(body, t, pl) || !!chatReply(body);
+    return !!ctlFind(body, t, pl) || (wakeHas(n) && !!chatReply(body));
   }
   function looksDone(t) {          // هل النص المؤقت أمر كامل ننفذه الآن؟
     var n = norm(t);
@@ -2013,7 +2015,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var pl = parse(t, [nm(0), nm(1)]);
     var cm = ctlFind(body, t, pl);
     if (cm) return cm.early;
-    if (!pl.entries.length && !pl.intent && chatReply(body)) return true;   // الأسئلة العامة تُجاب فوراً بدون انتظار النتيجة النهائية
+    if (!pl.entries.length && !pl.intent && wakeHas(n) && chatReply(body)) return true;   // الأسئلة العامة تُجاب فوراً بدون انتظار النتيجة النهائية
     if (pending && pending.kind === 'ctl') return true;
     return !!(pl.intent || pl.entries.length || (pending && pl.team !== null));
   }
@@ -2094,17 +2096,19 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var woke = wakeHas(text);
     var open = typed || !S.abuWake || woke || now < attn || (pending && now < pending.exp);
     if (!open) return;
-    heard(String(raw).trim());
     if (pending && now >= pending.exp) pending = null;
     var body = wakeStrip(text);
     // النداء يفتح له فرصة أمر واحد فقط، وبعد تنفيذه يرجع للاستعداد فلا يسجل كلامكم العادي
-    attn = body ? 0 : now + 8000;
-    if (!body) { msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
+    attn = body ? 0 : now + 6000;
+    if (!body) { heard(String(raw).trim()); msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
     var rn = renameOf(raw);
     if (rn) { doRename(rn); return; }
     var names = [nm(0), nm(1)];
     var pl = parse(raw, names);
     var cm = ctlFind(body, raw, pl);
+    // كلام عادي بلا نداء ولا أمر مفهوم: يُتجاهل بصمت ولا يظهر ولا يُنطق
+    if (!woke && !typed && !pending && !(pl.intent || pl.entries.length || cm)) { attn = 0; return; }
+    heard(String(raw).trim());
 
     if (pending) {
       var pd = pending;
@@ -2142,7 +2146,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (pl.intent === 'confirm' || pl.intent === 'cancel') { msg('ما عندي شيء ينتظر تأكيد.', 'warn'); return; }
     if (pl.both && pl.entries.length) { msg('ذكرت الفريقين في أمر واحد. أعطني أمراً لكل فريق.', 'warn'); sfx('err'); return; }
     if (pl.entries.length) { runPlan(pl); return; }
-    var ch = chatReply(body);
+    var ch = woke ? chatReply(body) : null;
     if (ch) { msg(ch, 'ok'); sfx('chime'); return; }
     if (smartFn && S.smart && !busy) { askClaude(raw); return; }
     msg('ما فهمت «' + String(raw).trim().slice(0, 60) + '». جرّب: «' + an() + ' سجل لنا كبوت».', 'warn');
