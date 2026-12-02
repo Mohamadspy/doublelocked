@@ -728,12 +728,11 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
 
     <section id="v-sug" class="view" hidden aria-label="اقتراحاتكم">
       <h1 class="h">اقتراحاتكم</h1>
-      <p class="sub">عندك فكرة أو إضافة للتطبيق؟ اكتبها هنا وتوصلنا على الإيميل.</p>
+      <p class="sub">اكتب اقتراحك واسمك، واضغط إرسال. تفتح لك رسالة جاهزة في تطبيق البريد، تضغط إرسال فيه وتوصلنا.</p>
       <form id="sugForm" class="addpts" style="margin-top:14px">
         <label class="pf"><span>اسمك (اختياري)</span><input id="sugName" maxlength="40" autocomplete="off"></label>
         <label class="pf" style="margin-top:10px"><span>اقتراحك</span><textarea id="sugText" rows="6" maxlength="1500" required style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;resize:vertical"></textarea></label>
         <button class="regbtn" id="sugBtn" type="submit" style="margin-top:12px">إرسال الاقتراح</button>
-        <p id="sugMsg" class="sub" aria-live="polite" style="margin-top:10px"></p>
       </form>
       <h2 class="h2">تابعنا</h2>
       <div class="actions" style="margin-top:10px">
@@ -754,6 +753,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       <label class="switch"><input type="checkbox" id="chkAnim"><span>الخلفية المتحركة<small>حركة بطيئة وخفيفة. أوقفها إذا تحب خلفية ثابتة.</small></span></label>
 
       <h2 class="h2">اللعب</h2>
+      <label class="switch"><input type="checkbox" id="chkMic"><span>المايك<small>افتح المايك أو أغلقه. يُغلق تلقائياً بمجرد خروجك من التطبيق ولا يسجل شيئاً.</small></span></label>
       <label class="switch"><input type="checkbox" id="chkAwake"><span>إبقاء الشاشة شغالة<small id="awakeNote">ما تنطفي الشاشة أثناء اللعب.</small></span></label>
 
       <h2 class="h2">الصوت والاهتزاز</h2>
@@ -945,7 +945,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
       .replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x06F0; });
   }
   function norm(s) {
-    return toLatin(s).toLowerCase()
+    return toLatin(s).replace(/(^|\s)0\s*[:：]\s*(?=\d)/g, '$1').toLowerCase()
       .replace(/[ً-ٰٟـ]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
       .replace(/[^ء-يa-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -1013,7 +1013,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return -1;
   }
   function knownWord(x) {
-    if (RE_HOKM.test(x) || RE_SUN.test(x) || (x in FB) || numTok(x) || (x in TEENC) || RE_KASHO.test(x)) return true;
+    if (RE_HOKM.test(x) || RE_SUN.test(x) || (x in FB) || numTok(x) || /^\d+$/.test(x) || (x in TEENC) || RE_KASHO.test(x)) return true;
     for (var d = 0; d < ITEMS.length; d++) if (ITEMS[d].re.test(x)) return true;
     return false;
   }
@@ -1149,7 +1149,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
 
   /* ---------- state ---------- */
   var VALS_DEF = { sra: { hokm: 2, sun: 4 }, khamsin: { hokm: 5, sun: 10 }, miya: { hokm: 10, sun: 20 }, arbaa: { sun: 40 }, balot: { hokm: 2 }, kaboot: { hokm: 25, sun: 44 }, qeid: { hokm: 16, sun: 26 } };
-  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, voice: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, el: 0, run: null };
+  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, voice: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, micOn: true, el: 0, run: null };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function load() {
     try {
@@ -2021,7 +2021,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   }
   function stableMs(t) {
     var tk = norm(t).split(' '), last = tk[tk.length - 1] || '';
-    if (numTok(last) || /^\d+$/.test(last)) {
+    if (numTok(last) || /^و?\d+$/.test(last)) {
       var pl = parse(t, [nm(0), nm(1)]);   // رقم مجرد لفريق: قد يتبعه «ولهم 10» فننتظر أكثر ليدخلا حلة واحدة
       return (pl.entries.length && pl.entries.every(function (e) { return !e.key; })) ? 1000 : 520;
     }
@@ -2056,7 +2056,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     uttDone = false; uttText = ''; wakeFlag = false;
     if (!txt || !norm(txt)) return;
     if (wasDone) {                  // نفذناه من النص المؤقت: لا نكرره، ونأخذ الزيادة فقط
-      var f = norm(txt);
+      var f = norm(txt); attn = Math.max(attn, Date.now() + 3000);   // بقية نفس الجملة (أمر ثانٍ) تُقبل بدون نداء جديد
       if (f.indexOf(done) === 0) txt = f.slice(done.length).trim();
       else if (lev(f, done) <= Math.max(3, Math.round(done.length * 0.3))) txt = '';
       if (!txt) return;
@@ -2088,7 +2088,15 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return null;
   }
   var WAKE_R = ['هلا والله، تفضل.', 'حياك الله، أسمعك.', 'أبشر، تفضل.', 'سم، أسمعك.'];
-  function handle(raw, typed) { speakOK = true; try { handle0(raw, typed); } finally { speakOK = false; } }
+  var SPLIT_RE = /\s(?:ثم|وبعدين|بعدين|و)\s(?=(?:سجل|غير|افتح|تراجع|شغل|اوقف|وقف|ارفع|نزل|صفر|اكتم|ارجع|كم)(?: |$))/;
+  function handle(raw, typed) {
+    var nt = norm(raw), parts = wakeHas(nt) || Date.now() < attn ? wakeStrip(nt).split(SPLIT_RE) : [];
+    try {
+      if (parts.length > 1) {          // أكثر من أمر في جملة واحدة: يُنفَّذ بالترتيب والرد الأخير هو المنطوق
+        parts.forEach(function (pt, i) { speakOK = i === parts.length - 1; handle0(an() + ' ' + pt, typed); });
+      } else { speakOK = true; handle0(raw, typed); }
+    } finally { speakOK = false; }
+  }
   function handle0(raw, typed) {
     var text = norm(raw);
     if (!text) return;
@@ -2173,6 +2181,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   }
   // إذا توقف الاستماع من نفسه (مدة المتصفح، تبديل الصفحة...) يعاد تشغيله تلقائياً
   function keepAlive(why) {
+    if (!S.micOn || document.hidden) return;
     if (!wantMic || userStopped || !dict || reTimer) return;
     if (why === 'not_granted' || why === 'unavailable') return;
     if (reTries >= 60) return;
@@ -2186,6 +2195,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     }, Math.min(350 * reTries, 5000));
   }
   // الإغلاق الوحيد: الخروج من الصفحة أو التطبيق
+  window.addEventListener('freeze', function () { try { if (dict) dict.stop(); } catch (e) {} });
   window.addEventListener('pagehide', function () { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} });
   window.addEventListener('pageshow', function () { reTries = 0; keepAlive('show'); });
   document.addEventListener('visibilitychange', function () {
@@ -2198,9 +2208,19 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var on = false;
     try { on = dict.active(); } catch (e) {}
     // المايك لا يُغلق بالضغط: يبقى مفتوحاً حتى تخرج من التطبيق
-    if (on) { userStopped = true; wantMic = false; micLive = false; try { dict.stop(); } catch (e) {} setMic('idle', 'أغلقت المايك. اضغط عليه أو شغّله من جديد.'); msg('أغلقت المايك.', 'ok'); sfx('click'); }
-    else { userStopped = false; wantMic = true; reTries = 0; attn = Date.now() + 20000; lastAct = Date.now(); sfx('micon'); startDict(); }
+    if (on) { setMicEnabled(false); msg('أغلقت المايك.', 'ok'); sfx('click'); }
+    else { setMicEnabled(true); attn = Date.now() + 20000; lastAct = Date.now(); sfx('micon'); }
   });
+  // فتح المايك أو إغلاقه من الإعدادات أو من زر المايك، ويُحفظ الاختيار
+  function setMicEnabled(on) {
+    S.micOn = !!on; save();
+    var c = $('#chkMic'); if (c) c.checked = S.micOn;
+    if (!dict) return;
+    if (S.micOn) { userStopped = false; wantMic = true; reTries = 0; startDict(); }
+    else { userStopped = true; wantMic = false; micLive = false; try { dict.stop(); } catch (e) {} setMic('idle', 'المايك مغلق. فعّله من الإعدادات أو بزر المايك.'); }
+  }
+  var chkMic = $('#chkMic'); chkMic.checked = S.micOn;
+  chkMic.addEventListener('change', function () { setMicEnabled(chkMic.checked); });
   /* وضع الاستعداد: المايك يسمع الاسم فقط ولا يتصرف إلا بعد ندائك. وإذا عطّلت «الاستعداد الدائم» يُغلق وحده بعد 20 ثانية صمت */
   var micLive = false, lastAct = 0, lastShown = '';
   setInterval(function () {
@@ -2274,7 +2294,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
         try { rec.start(); } catch (e) { want = false; return Promise.reject({ code: 'unavailable' }); }
         st('starting'); return Promise.resolve();
       },
-      stop: function () { want = false; try { rec.stop(); } catch (e) {} return Promise.resolve(); },
+      stop: function () { want = false; try { rec.abort ? rec.abort() : rec.stop(); } catch (e) {} return Promise.resolve(); },
       active: function () { return want || act; },
       onPartial: function (f) { hp.push(f); }, onFinal: function (f) { hf.push(f); }, onState: function (f) { hs.push(f); }
     };
@@ -2569,15 +2589,15 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   if (SUGGEST_TO) $('#navSug').hidden = false;
   $('#sugForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var txt = $('#sugText').value.trim(), nmv = $('#sugName').value.trim(), out = $('#sugMsg'), btn = $('#sugBtn');
+    var txt = $('#sugText').value.trim(), nmv = $('#sugName').value.trim();
     if (!txt || !SUGGEST_TO) return;
-    btn.disabled = true; out.textContent = 'جاري الإرسال…';
-    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SUGGEST_TO), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: 'اقتراح جديد لتطبيق دبل مقفل', name: nmv || 'بدون اسم', message: txt, _template: 'table', _captcha: 'false' }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.success === false || d.success === 'false') throw 0; return d; }); })
-      .then(function () { out.textContent = 'وصل اقتراحك، شكراً لك.'; $('#sugText').value = ''; sfx('chime'); })
-      .catch(function () { out.innerHTML = ''; var a = document.createElement('a'); a.href = 'mailto:' + SUGGEST_TO + '?subject=' + encodeURIComponent('اقتراح لتطبيق دبل مقفل') + '&body=' + encodeURIComponent(txt + (nmv ? '\n\n' + nmv : '')); a.textContent = 'تعذّر الإرسال، اضغط هنا لإرساله من تطبيق الإيميل'; out.appendChild(a); })
-      .then(function () { btn.disabled = false; });
+    // تُفتح رسالة جاهزة في تطبيق البريد عند اللاعب (آيفون أو أندرويد) باقتراحه واسمه
+    var body = txt + (nmv ? '\n\n— ' + nmv : '');
+    var a = document.createElement('a');
+    a.href = 'mailto:' + SUGGEST_TO + '?subject=' + encodeURIComponent('اقتراح لتطبيق دبل مقفل') + '&body=' + encodeURIComponent(body);
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    sfx('chime');
+    setTimeout(function () { $('#sugText').value = ''; }, 1500);
   });
 
   /* ---------- tabs ---------- */
@@ -2690,7 +2710,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (entered) return; entered = true;
     // pressing «ابدأ» is the gesture that lets sound and the microphone start
     clockStart();
-    if (S.abuAuto) { wantMic = true; userStopped = false; reTries = 0; if (dict) startDict(); }
+    if (S.abuAuto && S.micOn) { wantMic = true; userStopped = false; reTries = 0; if (dict) startDict(); }
     actx();
     placeSplash();
     // every sound is queued on the audio clock at tap time, so it lines up with the animation
