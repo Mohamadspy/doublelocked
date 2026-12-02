@@ -2033,7 +2033,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var now = Date.now();
     if (gateOpen(norm(t))) { heard(t + ' …'); lastAct = now; }
     if (!wakeFlag && S.abuWake && wakeHas(norm(t))) {
-      wakeFlag = true; attn = now + 12000;
+      wakeFlag = true; attn = now + 8000;
       if (now - ackAt > 1500) { ackAt = now; sfx('wake'); msg('تفضل، أسمعك…', 'ask'); }
     }
     if (uttDone) return;
@@ -2085,6 +2085,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (/وش تقدر|ايش تقدر|وش تسوي|ايش تسوي|وش تعرف/.test(b)) return 'أسجل النقاط، وأجاوبك على الوقت والتاريخ، وأغيّر الألوان والأسماء، وأفتح الصفحات.';
     return null;
   }
+  var WAKE_R = ['هلا والله، تفضل.', 'حياك الله، أسمعك.', 'أبشر، تفضل.', 'سم، أسمعك.'];
   function handle(raw, typed) { speakOK = true; try { handle0(raw, typed); } finally { speakOK = false; } }
   function handle0(raw, typed) {
     var text = norm(raw);
@@ -2093,11 +2094,12 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var woke = wakeHas(text);
     var open = typed || !S.abuWake || woke || now < attn || (pending && now < pending.exp);
     if (!open) return;
-    attn = now + 10000;
     heard(String(raw).trim());
     if (pending && now >= pending.exp) pending = null;
     var body = wakeStrip(text);
-    if (!body) { msg('تفضل، أسمعك.', 'ask'); if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
+    // النداء يفتح له فرصة أمر واحد فقط، وبعد تنفيذه يرجع للاستعداد فلا يسجل كلامكم العادي
+    attn = body ? 0 : now + 8000;
+    if (!body) { msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
     var rn = renameOf(raw);
     if (rn) { doRename(rn); return; }
     var names = [nm(0), nm(1)];
@@ -2567,8 +2569,8 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (!txt || !SUGGEST_TO) return;
     btn.disabled = true; out.textContent = 'جاري الإرسال…';
     fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SUGGEST_TO), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: 'اقتراح جديد لتطبيق دبل مقفل', name: nmv || 'بدون اسم', message: txt, _template: 'table' }) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      body: JSON.stringify({ _subject: 'اقتراح جديد لتطبيق دبل مقفل', name: nmv || 'بدون اسم', message: txt, _template: 'table', _captcha: 'false' }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.success === false || d.success === 'false') throw 0; return d; }); })
       .then(function () { out.textContent = 'وصل اقتراحك، شكراً لك.'; $('#sugText').value = ''; sfx('chime'); })
       .catch(function () { out.innerHTML = ''; var a = document.createElement('a'); a.href = 'mailto:' + SUGGEST_TO + '?subject=' + encodeURIComponent('اقتراح لتطبيق دبل مقفل') + '&body=' + encodeURIComponent(txt + (nmv ? '\n\n' + nmv : '')); a.textContent = 'تعذّر الإرسال، اضغط هنا لإرساله من تطبيق الإيميل'; out.appendChild(a); })
       .then(function () { btn.disabled = false; });
