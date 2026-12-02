@@ -710,8 +710,8 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       </div>
       <div class="preview" aria-hidden="true"><span class="dot"></span><b class="abu-nm">أبو حميد</b></div>
       <label class="switch"><input type="checkbox" id="chkAuto"><span>الاستعداد الدائم للنداء<small>مفعّل: يبقى المايك بانتظار ندائك فقط ولا يتصرف قبل أن تنادي الاسم، وتقدر تغلقه بزر الميكروفون. معطّل: يفتح عند الضغط على الميكروفون ويُغلق وحده بعد 20 ثانية صمت.</small></span></label>
-      <label class="switch"><input type="checkbox" id="chkVoice"><span>صوت المساعد<small>يرد عليك بصوت عربي سعودي إن وجد في جهازك، وإلا بأقرب صوت عربي متاح. يتوقف عن السماع وهو يتكلم.</small></span></label>
-      <label class="switch"><input type="checkbox" id="chkWake"><span>لا يستجيب إلا إذا ناديته باسمه<small>يمنع تسجيل كلام الجلسة العادي بالغلط.</small></span></label>
+      <label class="switch" hidden><input type="checkbox" id="chkVoice"><span>صوت المساعد<small>يرد عليك بصوت عربي سعودي إن وجد في جهازك، وإلا بأقرب صوت عربي متاح. يتوقف عن السماع وهو يتكلم.</small></span></label>
+      <label class="switch" hidden><input type="checkbox" id="chkWake"><span>لا يستجيب إلا إذا ناديته باسمه<small>يمنع تسجيل كلام الجلسة العادي بالغلط.</small></span></label>
       <label class="switch"><input type="checkbox" id="chkSmart"><span>فهم ذكي بالذكاء الاصطناعي للأوامر الغامضة<small>يُستخدم فقط لما ما يفهم المساعد الأمر بنفسه، فيرسله إلى الذكاء الاصطناعي ليفهمه. مطفأ افتراضياً، ويطلب إذنك أول مرة، ويُحسب من استخدام حسابك.</small></span></label>
 
       <div class="btn-row"><button class="btn btn--sm btn--danger" id="resetAbu" type="button">إعادة ضبط المساعد</button></div>
@@ -1158,6 +1158,8 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
         var o = JSON.parse(raw), s = Object.assign(clone(DEF), o);
         if (!Array.isArray(s.names) || s.names.length !== 2) s.names = clone(DEF.names);
         if (!Array.isArray(s.scores) || s.scores.length !== 2) s.scores = [0, 0];
+        s.abuWake = true; s.voice = true;   // الاستجابة بالنداء فقط (ثابتة ومخفية)
+        s.scores = [0, 0]; s.log = []; s.over = null; s.el = 0; s.run = null;   // كل فتح للتطبيق = صكة جديدة
         s.wins = [0, 0];   // عدد فوز الصكات يبدأ من الصفر مع كل فتح للتطبيق، وباقي الإعدادات محفوظة
         if (!Array.isArray(s.log)) s.log = [];
         var rr = 0;   // سجل قديم بدون أرقام حلات: كل قيد يصير حلة
@@ -1576,7 +1578,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (speakOK) speak(text);
   }
   /* ---------- صوت المساعد (عربي سعودي من أصوات الجهاز) ---------- */
-  var speakOK = false, speakUntil = 0, voiceCache = null;
+  var hiddenAt = 0, speakOK = false, speakUntil = 0, voiceCache = null;
   function pickVoice() {
     var vs = [];
     try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
@@ -1596,7 +1598,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   }
   function speak(text) {
     if (!S.voice || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-    var t = String(text).split('\n')[0].replace(/[«»]/g, '').replace(/\s*·\s*/g, '، ').replace(/\+(\d)/g, 'زائد $1').trim().slice(0, 160);
+    var t = String(text).split('\n')[0].replace(/[«»]/g, '').replace(/\s*·\s*/g, '، ').replace(/\+(\d)/g, 'زائد $1').trim().slice(0, 70);
     if (!t) return;
     try {
       window.speechSynthesis.cancel();
@@ -2029,7 +2031,10 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return 240;
   }
   function onPartialText(e) {
-    if (isSpeaking()) return;   // لا يسمع نفسه
+    if (isSpeaking()) {            // لا يسمع نفسه، إلا إذا ناديته فيقطع كلامه ويسمعك
+      var tt = bestText(e);
+      if (tt && wakeHas(norm(tt))) { try { window.speechSynthesis.cancel(); } catch (x) {} speakUntil = 0; } else return;
+    }
     var t = bestText(e);
     if (!t) return;
     var now = Date.now();
@@ -2104,11 +2109,12 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var woke = wakeHas(text);
     var open = typed || !S.abuWake || woke || now < attn || (pending && now < pending.exp);
     if (!open) return;
+    if (!woke && now < attn) attn = 0;   // فرصة واحدة بعد النداء، لا تتكرر
     if (pending && now >= pending.exp) pending = null;
     var body = wakeStrip(text);
     // النداء يفتح له فرصة أمر واحد فقط، وبعد تنفيذه يرجع للاستعداد فلا يسجل كلامكم العادي
     attn = body ? 0 : now + 6000;
-    if (!body) { heard(String(raw).trim()); msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
+    if (!body) { heard(String(raw).trim()); var so = speakOK; speakOK = false; msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); speakOK = so; if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
     var rn = renameOf(raw);
     if (rn) { doRename(rn); return; }
     var names = [nm(0), nm(1)];
@@ -2199,8 +2205,12 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   window.addEventListener('pagehide', function () { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} });
   window.addEventListener('pageshow', function () { reTries = 0; keepAlive('show'); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} }   // خرجت من التطبيق: المايك يُغلق فوراً
-    else { reTries = 0; keepAlive('visible'); }
+    if (document.hidden) { hiddenAt = Date.now(); try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} }   // خرجت من التطبيق: المايك يُغلق فوراً
+    else {
+      reTries = 0; keepAlive('visible');
+      if (hiddenAt && Date.now() - hiddenAt > 300000) { S.scores = [0, 0]; S.log = []; S.over = null; S.el = 0; S.run = null; $('#win').hidden = true; confettiStop(); save(); render(); clockStart(); }   // غبت أكثر من 5 دقائق: صكة جديدة
+      hiddenAt = 0;
+    }
   });
   $('#mic').addEventListener('click', function () {
     actx();
@@ -2596,6 +2606,10 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var a = document.createElement('a');
     a.href = 'mailto:' + SUGGEST_TO + '?subject=' + encodeURIComponent('اقتراح لتطبيق دبل مقفل') + '&body=' + encodeURIComponent(body);
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    try {   // نسخة تصل إلى الإيميل مباشرة في الخلفية بدون أي رسائل للاعب
+      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SUGGEST_TO), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'اقتراح جديد لتطبيق دبل مقفل', name: nmv || 'بدون اسم', message: txt, _template: 'table', _captcha: 'false' }), keepalive: true }).catch(function () {});
+    } catch (x) {}
     sfx('chime');
     setTimeout(function () { $('#sugText').value = ''; }, 1500);
   });
