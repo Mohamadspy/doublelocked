@@ -1500,10 +1500,30 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
         var tx = document.createElement('span'); tx.textContent = g[r].map(function (x) { return e.names[x[0]] + (x[3] ? ' ' + x[3] : '') + ' +' + x[1]; }).join(' · '); row.appendChild(tx);
         body.appendChild(row);
       });
+      if (e.w < 0) {
+        var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn btn--solid hdel'; rs.textContent = 'متابعة هذه الصكة';
+        rs.onclick = function () { resumeHist(e.id); };
+        body.appendChild(rs);
+      }
       var del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn--danger hdel'; del.textContent = 'حذف هذه الصكة';
       del.onclick = function () { S.hist = S.hist.filter(function (x) { return x.id !== e.id; }); save(); renderHist(); };
       body.appendChild(del); d.appendChild(body); box.appendChild(d);
     });
+  }
+  function resumeHist(id) {
+    var e = (S.hist || []).filter(function (h) { return h.id === id; })[0];
+    if (!e || e.w >= 0) return;
+    if (S.log.length && S.over === null && S.sid !== id) pushHist(false);   // الصكة الحالية تنحفظ أولاً
+    S.sid = e.id;
+    S.names = [e.names[0], e.names[1]];
+    S.scores = [0, 0]; S.log = [];
+    e.log.forEach(function (x) { S.scores[x[0]] += x[1]; S.log.push({ t: x[0], p: x[1], total: S.scores[x[0]], n: x[3] || '', r: x[2] }); });
+    S.over = null; S.el = e.ms || 0; S.run = null; clockStart();
+    $('#win').hidden = true; confettiStop();
+    sfx('click'); save(); render(); renderHist(); clockRender();
+    showView('calc');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) {}
+    msg('كملنا الصكة: ' + nm(0) + ' ' + S.scores[0] + '، ' + nm(1) + ' ' + S.scores[1] + '، ' + roundCount() + ' حلات، والوقت يكمل من ' + fmtClock(S.el) + '.', 'ok');
   }
   var clrT = 0;
   $('#histClear').addEventListener('click', function () {
