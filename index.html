@@ -586,6 +586,37 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
   .top, .abu, .team, .addpts, .preview, .nav, .wincard { background: color-mix(in srgb, var(--navy-900) 94%, transparent); }
 }
 .credit { margin: 26px 0 96px; text-align: center; font-size: 10.5px; letter-spacing: .02em; color: var(--muted); opacity: .6; }
+
+/* الصكات المحفوظة */
+.hitem { border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.06); margin-top: 10px; overflow: hidden; }
+.hitem summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.hitem summary::-webkit-details-marker { display: none; }
+.hitem .hd { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.hitem .hs { font-weight: 700; font-size: 16px; }
+.hitem .hb { font-size: 12px; padding: 3px 12px; border-radius: 99px; background: rgba(211,172,87,.2); color: #f1d58a; border: 1px solid var(--line); }
+.hitem .hb.un { background: rgba(255,255,255,.08); color: var(--muted); }
+.hbody { padding: 0 14px 14px; display: grid; gap: 6px; }
+.hr { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; padding: 6px 10px; border-radius: 12px; background: rgba(0,0,0,.18); }
+.hr b { color: #f1d58a; font-size: 13px; }
+.hdel { margin-top: 6px; }
+/* قفل المميزات حتى تسجيل الدخول */
+.gate { position: relative; }
+.gate.locked > *:not(.lockcard) { filter: blur(4px) saturate(.7); opacity: .55; pointer-events: none; user-select: none; }
+.lockcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 28px 16px; text-align: center; z-index: 5; }
+.abu.gate .lockcard { justify-content: center; padding: 8px 12px; }
+.lockcard b { font-size: 15px; }
+.lockcard small { color: var(--muted); font-size: 12.5px; }
+.lockcard .btn { padding: 8px 22px; }
+.linkbtn { background: none; border: 0; color: var(--gold); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
+.authmodal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(4,9,24,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.authmodal[hidden] { display: none; }
+.authcard { position: relative; width: min(100%, 380px); padding: 24px 20px 20px; border-radius: 26px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(20,42,102,.96), rgba(9,20,52,.98)); box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+.authcard h2 { margin: 0 0 6px; font-size: 24px; color: var(--gold); }
+.authx { position: absolute; top: 10px; left: 12px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.08); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.authErr { color: #f08fb0; min-height: 1.4em; margin: 10px 0 0; }
+.authcard input { width: 100%; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--ink); font: inherit; font-size: 18px; text-align: center; letter-spacing: .08em; }
+.acctline { text-align: center; color: var(--muted); font-size: 12.5px; margin: 14px 0 0; }
+.acctline[hidden] { display: none; }
 </style>
 
 <div id="root" lang="ar">
@@ -619,7 +650,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
 
   <main>
     <section id="v-calc" class="view" aria-label="الحاسبة">
-      <section class="abu" aria-label="أبو حميد">
+      <section class="abu gate" aria-label="أبو حميد" data-lock="الذكاء الاصطناعي">
         <div class="abu-top">
           <button class="mic" id="mic" type="button" data-s="idle" aria-label="تشغيل أو إيقاف استماع أبو حميد" disabled>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" fill="currentColor"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -669,6 +700,11 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       </div>
       <h2 class="h2">السجل</h2>
       <ol class="log" id="log"></ol>
+      <div class="gate" id="histWrap" data-lock="الصكات المحفوظة">
+        <h2 class="h2">الصكات المحفوظة</h2>
+        <div id="histList"></div>
+        <div class="actions" style="margin-top:10px"><button class="btn btn--danger" id="histClear" type="button" hidden>حذف كل الصكات المحفوظة</button></div>
+      </div>
     </section>
 
     <section id="v-teams" class="view" hidden aria-label="الفرق">
@@ -694,7 +730,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
     </section>
 
 
-    <section id="v-abu" class="view" hidden aria-label="المساعد">
+    <section id="v-abu" class="view gate" hidden aria-label="المساعد" data-lock="خانة المساعد">
       <h1 class="h abu-nm">أبو حميد</h1>
       <p class="sub">مساعدك في الصكة وفي التطبيق كله. يسمع أوامرك، يعرف حساب المشاريع في البلوت، ويسجّل النقاط للفريق الذي تذكره، ويقدر يغيّر الألوان والأسماء والإعدادات ويفتح أي صفحة بصوتك. يرد كتابة على الشاشة فقط.</p>
 
@@ -744,6 +780,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       <h1 class="h">الإعدادات</h1>
       <p class="sub">كل تغيير يظهر مباشرة ويُحفظ على هذا الجهاز.</p>
 
+      <div class="gate" id="appearWrap" data-lock="المظهر">
       <h2 class="h2">المظهر</h2>
       <div class="field">
         <label id="bgLbl">لون الخلفية</label>
@@ -751,6 +788,7 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
         <p class="hint">اختر لوناً جاهزاً أو اضغط الدائرة المنقوشة لاختيار لون خاص. التطبيق يغمّق اللون تلقائياً عشان يبقى الكلام واضحاً.</p>
       </div>
       <label class="switch"><input type="checkbox" id="chkAnim"><span>الخلفية المتحركة<small>حركة بطيئة وخفيفة. أوقفها إذا تحب خلفية ثابتة.</small></span></label>
+      </div>
 
       <h2 class="h2">اللعب</h2>
       <label class="switch"><input type="checkbox" id="chkMic"><span>المايك<small>افتح المايك أو أغلقه. يُغلق تلقائياً بمجرد خروجك من التطبيق ولا يسجل شيئاً.</small></span></label>
@@ -771,9 +809,29 @@ h2.h2 { margin: 28px 0 0; font-family: var(--font-display); font-weight: 700; fo
       <div class="reset-wrap"><button class="btn btn--danger" id="resetSet" type="button">إعادة ضبط الإعدادات</button></div>
     </section>
   </main>
+  <p class="acctline" id="acct" hidden><span id="acctT"></span> · <button type="button" id="acctOut" class="linkbtn">تسجيل الخروج</button></p>
   <p class="credit">تم صنع التطبيق من قبل <bdi dir="ltr">Magnetic Store</bdi></p>
 </div>
 
+<div id="recap"></div>
+<div class="authmodal" id="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
+  <div class="authcard">
+    <button type="button" class="authx" id="authX" aria-label="إغلاق">×</button>
+    <h2 id="authT">تسجيل الدخول</h2>
+    <p class="hint" id="authSub">أدخل رقم جوالك ويصلك رمز تحقق برسالة نصية لفتح المساعد والمظهر والصكات المحفوظة.</p>
+    <form id="authF1">
+      <label class="pf"><span>رقم الجوال</span><input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05XXXXXXXX" required></label>
+      <button class="regbtn" id="authSend" type="submit" style="margin-top:12px">إرسال الرمز</button>
+      <p class="hint" style="margin-top:10px">نستخدم رقمك لتسجيل الدخول فقط ولا نرسل لك رسائل غير رمز التحقق.</p>
+    </form>
+    <form id="authF2" hidden>
+      <label class="pf"><span>رمز التحقق</span><input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="------" required></label>
+      <button class="regbtn" id="authOk" type="submit" style="margin-top:12px">تأكيد</button>
+      <button class="btn" id="authBack" type="button" style="margin-top:8px;width:100%">تغيير الرقم</button>
+    </form>
+    <p class="hint authErr" id="authErr" role="alert"></p>
+  </div>
+</div>
 <nav class="nav" aria-label="التنقل">
   <div class="nav-in">
     <button class="navbtn" type="button" data-v="calc" aria-current="page">الحاسبة</button>
@@ -1149,7 +1207,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
 
   /* ---------- state ---------- */
   var VALS_DEF = { sra: { hokm: 2, sun: 4 }, khamsin: { hokm: 5, sun: 10 }, miya: { hokm: 10, sun: 20 }, arbaa: { sun: 40 }, balot: { hokm: 2 }, kaboot: { hokm: 25, sun: 44 }, qeid: { hokm: 16, sun: 26 } };
-  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, voice: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, micOn: true, el: 0, run: null };
+  var DEF = { names: ['لنا', 'لهم'], scores: [0, 0], wins: [0, 0], log: [], over: null, saved: ['لنا', 'لهم'], sfx: true, vol: 0.6, anim: true, abuAuto: true, abuWake: true, voice: true, smart: false, vals: {}, dictLang: 'ar', bg: '#0a1634', abuColor: '#d3ac57', abuName: 'أبو حميد', target: 152, vibe: true, awake: false, micOn: true, hist: [], sid: 0, el: 0, run: null };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function load() {
     try {
@@ -1158,6 +1216,12 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
         var o = JSON.parse(raw), s = Object.assign(clone(DEF), o);
         if (!Array.isArray(s.names) || s.names.length !== 2) s.names = clone(DEF.names);
         if (!Array.isArray(s.scores) || s.scores.length !== 2) s.scores = [0, 0];
+        if (!Array.isArray(s.hist)) s.hist = [];
+        if (Array.isArray(s.log) && s.log.length && s.over === null) {   // صكة لم تنتهِ وأُغلق التطبيق: تُحفظ في الصكات المحفوظة
+          s.hist.unshift({ id: s.sid || Date.now(), ts: s.sid || Date.now(), names: [(s.names[0] || '').trim() || 'لنا', (s.names[1] || '').trim() || 'لهم'], scores: s.scores.slice(), w: -1, ms: Math.round(s.el || 0), n: new Set(s.log.map(function (e) { return e.r; })).size, log: s.log.map(function (e) { return [e.t, e.p, e.r, e.n || '']; }) });
+          s.hist = s.hist.slice(0, 60);
+        }
+        s.sid = 0;
         s.abuWake = true; s.voice = true;   // الاستجابة بالنداء فقط (ثابتة ومخفية)
         s.scores = [0, 0]; s.log = []; s.over = null; s.el = 0; s.run = null;   // كل فتح للتطبيق = صكة جديدة
         s.wins = [0, 0];   // عدد فوز الصكات يبدأ من الصفر مع كل فتح للتطبيق، وباقي الإعدادات محفوظة
@@ -1379,6 +1443,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   function addRound(list, quiet) {
     if (S.over !== null) return false;
     var rid = nextRound(), did = false, top = 0;
+    if (!S.sid) S.sid = Date.now();
     list.forEach(function (x) {
       var p = Math.round(x.p);
       if (!(p > 0 && p <= 300)) return;
@@ -1390,12 +1455,62 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (!quiet) { sfx('add', top); buzz(); }
     var w = winner();
     if (w !== null) {
-      S.over = w; S.wins[w] += 1; clockPause();
-      save(); render(); showWin(w, true);
+      S.over = w; S.wins[w] += 1; clockPause(); pushHist(true);
+      save(); render(); renderHist(); showWin(w, true);
     } else { save(); render(); }
     return true;
   }
   function add(t, p, label, quiet) { return addRound([{ t: t, p: p, label: label }], quiet); }
+  /* ---------- الصكات المحفوظة ---------- */
+  function pushHist(done) {
+    if (!S.log.length) return;
+    var id = S.sid || (S.sid = Date.now());
+    var e = { id: id, ts: id, names: [nm(0), nm(1)], scores: S.scores.slice(), w: done ? S.over : -1, ms: Math.round(done ? S.el : clockMs()), n: roundCount(),
+      log: S.log.map(function (x) { return [x.t, x.p, x.r, x.n || '']; }) };
+    S.hist = (S.hist || []).filter(function (h) { return h.id !== id; });
+    S.hist.unshift(e);
+    S.hist = S.hist.slice(0, 60);
+  }
+  function histDate(ts) {
+    var d = new Date(ts);
+    try { return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return d.toLocaleString(); }
+  }
+  function renderHist() {
+    var box = $('#histList'), clr = $('#histClear'); if (!box) return;
+    box.textContent = '';
+    var h = S.hist || [];
+    clr.hidden = !h.length;
+    if (!h.length) { var p = document.createElement('p'); p.className = 'hint'; p.textContent = 'ما فيه صكات محفوظة بعد. كل صكة تلعبها تنحفظ هنا مع تاريخها وساعتها.'; box.appendChild(p); return; }
+    h.forEach(function (e) {
+      var d = document.createElement('details'); d.className = 'hitem';
+      var sm = document.createElement('summary');
+      var top = document.createElement('span'); top.className = 'hd'; top.textContent = histDate(e.ts);
+      var mid = document.createElement('span'); mid.className = 'hs';
+      var a = document.createElement('b'); a.dir = 'ltr'; a.textContent = e.scores[0] + ' - ' + e.scores[1];
+      mid.appendChild(document.createTextNode(e.names[0] + ' ')); mid.appendChild(a); mid.appendChild(document.createTextNode(' ' + e.names[1]));
+      var bd = document.createElement('span'); bd.className = 'hb' + (e.w < 0 ? ' un' : ''); bd.textContent = e.w < 0 ? 'لم تنتهِ' : 'فاز ' + e.names[e.w];
+      sm.appendChild(top); sm.appendChild(mid); sm.appendChild(bd); d.appendChild(sm);
+      var body = document.createElement('div'); body.className = 'hbody';
+      var meta = document.createElement('p'); meta.className = 'hint'; meta.textContent = 'مدة الصكة ' + fmtClock(e.ms) + ' · ' + e.n + ' حلة'; body.appendChild(meta);
+      var g = {}, order = [];
+      e.log.forEach(function (x) { if (!g[x[2]]) { g[x[2]] = []; order.push(x[2]); } g[x[2]].push(x); });
+      order.forEach(function (r, i) {
+        var row = document.createElement('div'); row.className = 'hr';
+        var t = document.createElement('b'); t.textContent = roundName(i + 1); row.appendChild(t);
+        var tx = document.createElement('span'); tx.textContent = g[r].map(function (x) { return e.names[x[0]] + (x[3] ? ' ' + x[3] : '') + ' +' + x[1]; }).join(' · '); row.appendChild(tx);
+        body.appendChild(row);
+      });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn--danger hdel'; del.textContent = 'حذف هذه الصكة';
+      del.onclick = function () { S.hist = S.hist.filter(function (x) { return x.id !== e.id; }); save(); renderHist(); };
+      body.appendChild(del); d.appendChild(body); box.appendChild(d);
+    });
+  }
+  var clrT = 0;
+  $('#histClear').addEventListener('click', function () {
+    var b = this;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'اضغط مرة ثانية لحذف الكل'; clearTimeout(clrT); clrT = setTimeout(function () { delete b.dataset.armed; b.textContent = 'حذف كل الصكات المحفوظة'; }, 3000); return; }
+    delete b.dataset.armed; b.textContent = 'حذف كل الصكات المحفوظة'; S.hist = []; save(); renderHist();
+  });
   function undo() {
     var last = S.log[S.log.length - 1];
     if (!last) return false;
@@ -1404,7 +1519,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
       var e = S.log.pop();
       S.scores[e.t] -= e.p;
     }
-    if (S.over !== null) { S.wins[S.over] = Math.max(0, S.wins[S.over] - 1); S.over = null; clockStart(); }
+    if (S.over !== null) { S.wins[S.over] = Math.max(0, S.wins[S.over] - 1); S.over = null; S.hist = (S.hist || []).filter(function (h) { return h.id !== S.sid; }); clockStart(); }
     $('#win').hidden = true;
     confettiStop();
     sfx('undo');
@@ -1412,12 +1527,14 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return true;
   }
   function newGame() {
+    if (S.log.length && S.over === null) pushHist(false);
+    S.sid = 0;
     S.scores = [0, 0]; S.log = []; S.over = null;
     S.el = 0; S.run = null; clockStart();
     $('#win').hidden = true;
     confettiStop();
     sfx('click');
-    save(); render();
+    save(); render(); renderHist();
   }
   function showWin(w, celebrate) {
     clockRender();
@@ -2031,6 +2148,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     return 240;
   }
   function onPartialText(e) {
+    if (locked()) return;
     if (isSpeaking()) {            // لا يسمع نفسه، إلا إذا ناديته فيقطع كلامه ويسمعك
       var tt = bestText(e);
       if (tt && wakeHas(norm(tt))) { try { window.speechSynthesis.cancel(); } catch (x) {} speakUntil = 0; } else return;
@@ -2038,9 +2156,9 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     var t = bestText(e);
     if (!t) return;
     var now = Date.now();
-    if (gateOpen(norm(t))) { heard(t + ' …'); lastAct = now; }
+    if (gateOpen(norm(t))) { heard(t + ' …'); }
     if (!wakeFlag && S.abuWake && wakeHas(norm(t))) {
-      wakeFlag = true; attn = now + 8000;
+      wakeFlag = true; attn = now + 5000;
       if (now - ackAt > 1500) { ackAt = now; sfx('wake'); msg('تفضل، أسمعك…', 'ask'); }
     }
     if (uttDone) return;
@@ -2088,6 +2206,15 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (/من انت|وش اسمك|ايش اسمك|منو انت|عرفني بنفسك/.test(b)) return 'أنا ' + an() + '، مساعدك في حاسبة البلوت. أسجل لك النقاط وأتحكم بالتطبيق.';
     if (/شكرا|يعطيك العافيه|الله يعطيك|مشكور|تسلم/.test(b)) return 'الله يعافيك، أي خدمة.';
     if (/^(?:السلام عليكم|سلام عليكم|سلام|هلا|هلا والله|مرحبا|اهلا|صباح الخير|مساء الخير|حياك)$/.test(b)) return /^سلام|السلام/.test(b) ? 'وعليكم السلام ورحمة الله، حياك الله.' : 'هلا والله، حياك الله. وش تبي أسجل لك؟';
+    var sc = S.scores || [0, 0], n0 = nm(0), n1 = nm(1);
+    if (/(?:كم|وش|ايش|شو) (?:ال)?(?:نتيجه|نقاط|سكور|حسابنا|الحساب)|كم (?:نقاطنا|نقاطهم|معنا|معهم)|وش الوضع|كيف الوضع|مين (?:متقدم|قدام|فايز|ياكل)|كم الفرق/.test(b)) {
+      var df = Math.abs(sc[0] - sc[1]);
+      if (!S.log || !S.log.length) return 'ما سجلنا شي للحين. ' + n0 + ' صفر و' + n1 + ' صفر.';
+      return n0 + ' ' + sc[0] + '، و' + n1 + ' ' + sc[1] + '. ' + (df ? (sc[0] > sc[1] ? n0 : n1) + ' متقدم بفرق ' + df + '.' : 'متعادلين.');
+    }
+    if (/كم (?:حله|حلات|جوله|جولات|صكه)|اي حله|رقم الحله/.test(b)) { var rc = roundCount(); return rc ? 'لعبنا ' + rc + ' حلات في هذي الصكة.' : 'ما بدأت أول حلة للحين.'; }
+    if (/(?:كم|وش) (?:مدة|مده|وقت) (?:ال)?صكه|كم لعبنا|كم صار لنا|مدة اللعب/.test(b)) return 'مدة الصكة ' + fmtClock(clockMs()) + '.';
+    if (/(?:كم|وش) (?:ال)?صكات (?:المحفوظه|السابقه)|كم صكه محفوظه/.test(b)) return 'عندك ' + (S.hist ? S.hist.length : 0) + ' صكات محفوظة.';
     if (/نكته|ضحكني|ضحكنا/.test(b)) return JOKES[Math.floor(Math.random() * JOKES.length)];
     if (/وش تقدر|ايش تقدر|وش تسوي|ايش تسوي|وش تعرف/.test(b)) return 'أسجل النقاط، وأجاوبك على الوقت والتاريخ، وأغيّر الألوان والأسماء، وأفتح الصفحات.';
     return null;
@@ -2103,6 +2230,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     } finally { speakOK = false; }
   }
   function handle0(raw, typed) {
+    if (locked()) return;
     var text = norm(raw);
     if (!text) return;
     var now = Date.now();
@@ -2113,7 +2241,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (pending && now >= pending.exp) pending = null;
     var body = wakeStrip(text);
     // النداء يفتح له فرصة أمر واحد فقط، وبعد تنفيذه يرجع للاستعداد فلا يسجل كلامكم العادي
-    attn = body ? 0 : now + 6000;
+    attn = body ? 0 : now + 5000;
     if (!body) { heard(String(raw).trim()); var so = speakOK; speakOK = false; msg(WAKE_R[Math.floor(Math.random() * WAKE_R.length)], 'ask'); speakOK = so; if (now - ackAt > 2500) sfx('wake'); ackAt = now; return; }
     var rn = renameOf(raw);
     if (rn) { doRename(rn); return; }
@@ -2208,46 +2336,55 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (document.hidden) { hiddenAt = Date.now(); try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} try { if (dict) dict.stop(); } catch (e) {} }   // خرجت من التطبيق: المايك يُغلق فوراً
     else {
       reTries = 0; keepAlive('visible');
-      if (hiddenAt && Date.now() - hiddenAt > 300000) { S.scores = [0, 0]; S.log = []; S.over = null; S.el = 0; S.run = null; $('#win').hidden = true; confettiStop(); save(); render(); clockStart(); }   // غبت أكثر من 5 دقائق: صكة جديدة
+      if (hiddenAt && Date.now() - hiddenAt > 300000) { if (S.log.length && S.over === null) pushHist(false); S.sid = 0; S.scores = [0, 0]; S.log = []; S.over = null; S.el = 0; S.run = null; $('#win').hidden = true; confettiStop(); save(); render(); renderHist(); clockStart(); }   // غبت أكثر من 5 دقائق: صكة جديدة
       hiddenAt = 0;
     }
   });
+  /* ---------- طبقة الاستماع: ثلاث حالات واضحة ----------
+     مغلق: لا استماع إطلاقاً.
+     استعداد: يسمع المتصفح ليلتقط اسم المساعد فقط، ولا يعرض ولا ينفّذ شيئاً.
+     مفتوح: بعد النداء يُصغي 5 ثوانٍ بالضبط ثم يرجع للاستعداد، وإذا ناديته مرة أخرى يُفتح 5 ثوانٍ جديدة.
+     زر المايك والمايك مغلق في الإعدادات: يفتح 5 ثوانٍ ثم يُغلق تماماً بدون استعداد. */
+  var WINDOW_MS = 5000, oneShot = false, micLive = false, lastShown = '';
+  function openWindow() { attn = Date.now() + WINDOW_MS; lastShown = ''; }
   $('#mic').addEventListener('click', function () {
     actx();
+    if (locked()) { openAuth(); return; }
     if (!dict) return;
     var on = false;
     try { on = dict.active(); } catch (e) {}
-    // المايك لا يُغلق بالضغط: يبقى مفتوحاً حتى تخرج من التطبيق
-    if (on) { setMicEnabled(false); msg('أغلقت المايك.', 'ok'); sfx('click'); }
-    else { setMicEnabled(true); attn = Date.now() + 20000; lastAct = Date.now(); sfx('micon'); }
+    if (on && !oneShot) { setMicEnabled(false); msg('أغلقت المايك.', 'ok'); sfx('click'); return; }
+    if (!S.micOn) {                      // المايك مغلق: لمسة = 5 ثوانٍ ثم يُغلق
+      oneShot = true; userStopped = false; wantMic = true; reTries = 0; openWindow(); sfx('micon'); startDict();
+    } else { openWindow(); sfx('micon'); startDict(); }
   });
   // فتح المايك أو إغلاقه من الإعدادات أو من زر المايك، ويُحفظ الاختيار
   function setMicEnabled(on) {
-    S.micOn = !!on; save();
+    S.micOn = !!on; save(); oneShot = false;
     var c = $('#chkMic'); if (c) c.checked = S.micOn;
     if (!dict) return;
     if (S.micOn) { userStopped = false; wantMic = true; reTries = 0; startDict(); }
-    else { userStopped = true; wantMic = false; micLive = false; try { dict.stop(); } catch (e) {} setMic('idle', 'المايك مغلق. فعّله من الإعدادات أو بزر المايك.'); }
+    else { closeMic('المايك مغلق. اضغط عليه لـ5 ثوانٍ، أو فعّله من الإعدادات.'); }
+  }
+  function closeMic(note) {
+    userStopped = true; wantMic = false; micLive = false; lastShown = ''; attn = 0;
+    try { dict.stop(); } catch (e) {}
+    setMic('idle', note);
   }
   var chkMic = $('#chkMic'); chkMic.checked = S.micOn;
   chkMic.addEventListener('change', function () { setMicEnabled(chkMic.checked); });
-  /* وضع الاستعداد: المايك يسمع الاسم فقط ولا يتصرف إلا بعد ندائك. وإذا عطّلت «الاستعداد الدائم» يُغلق وحده بعد 20 ثانية صمت */
-  var micLive = false, lastAct = 0, lastShown = '';
   setInterval(function () {
     if (!micLive || !dict) return;
-    var now = Date.now(), standby = S.abuWake && now >= attn && !(pending && now < pending.exp);
-    var k = standby ? 'standby' : 'listening';
+    var now = Date.now(), pend = !!(pending && now < pending.exp), win = now < attn || pend;
+    var left = Math.max(0, Math.ceil((attn - now) / 1000));
+    var k = win ? 'listening' + (pend ? 'P' : left) : 'standby';
     if (k !== lastShown) {
       lastShown = k;
-      setMic(k, standby ? an() + ' بانتظار ندائك. قل «' + an() + '»…' : an() + ' يسمعك. قل أمرك.');
-      if (standby) heard('');
+      if (win) setMic('listening', an() + ' يسمعك الآن' + (pend ? '' : ' (' + left + ')') + '. قل أمرك.');
+      else { setMic('standby', an() + ' بانتظار ندائك. قل «' + an() + '»…'); heard(''); }
     }
-    if (!S.abuAuto && now - lastAct > 20000 && !(pending && now < pending.exp)) {
-      userStopped = true; wantMic = false; micLive = false; lastShown = '';
-      try { dict.stop(); } catch (e) {}
-      setMic('idle', 'أغلق المايك لعدم وجود كلام. اضغط عليه ليسمعك ' + an() + '.');
-    }
-  }, 500);
+    if (oneShot && !win) { oneShot = false; closeMic('أغلقت المايك. اضغط عليه لـ5 ثوانٍ أخرى.'); }
+  }, 250);
   // outside claude.ai there is no dictation capability: fall back to the browser's own speech recognition (Chrome, Edge, Safari)
   function webSpeech() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2326,7 +2463,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
       d.onFinal(onFinalText);
       d.onState(function (e) {
         micLive = e.state === 'listening';
-        if (e.state === 'listening') { reTries = 0; dg.err = ''; lastShown = ''; lastAct = Date.now(); setMic('listening', '' + an() + ' يسمعك. قل: «' + an() + ' سجل لنا كبوت».'); }
+        if (e.state === 'listening') { reTries = 0; dg.err = ''; lastShown = ''; setMic('listening', '' + an() + ' يسمعك. قل: «' + an() + ' سجل لنا كبوت».'); }
         else if (e.state === 'starting') setMic('starting', 'يفتح الميكروفون…');
         else if (e.state === 'finishing') setMic('finishing', 'ينهي الاستماع…');
         else {
@@ -2724,7 +2861,7 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
     if (entered) return; entered = true;
     // pressing «ابدأ» is the gesture that lets sound and the microphone start
     clockStart();
-    if (S.abuAuto && S.micOn) { wantMic = true; userStopped = false; reTries = 0; if (dict) startDict(); }
+    if (S.abuAuto && S.micOn && !locked()) { wantMic = true; userStopped = false; reTries = 0; if (dict) startDict(); }
     actx();
     placeSplash();
     // every sound is queued on the audio clock at tap time, so it lines up with the animation
@@ -2740,11 +2877,115 @@ var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخ
   splash.addEventListener('click', function (e) { if (entered && e.target !== startBtn) leave(); });
   try { startBtn.focus({ preventScroll: true }); } catch (e) {}
 
+  /* ---------- تسجيل الدخول برقم الجوال (Firebase Phone Auth) ---------- */
+  // ضع هنا إعدادات مشروع Firebase الخاص بك. قبل ذلك يبقى كل شيء مفتوحاً.
+  var FIREBASE_CONFIG = null;   // { apiKey: '...', authDomain: '...', projectId: '...', appId: '...' }
+  var AUTH = { on: !!(FIREBASE_CONFIG || window.__AUTH_STUB), user: null, conf: null, ready: false };
+  function locked() { return AUTH.on && !AUTH.user; }
+  function toLatin(x) { return String(x || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }); }
+  function normPhone(v) {
+    var x = toLatin(v).replace(/[\s\-().]/g, '');
+    if (/^00/.test(x)) x = '+' + x.slice(2);
+    else if (/^05\d{8}$/.test(x)) x = '+966' + x.slice(1);
+    else if (/^5\d{8}$/.test(x)) x = '+966' + x;
+    else if (/^9665\d{8}$/.test(x)) x = '+' + x;
+    return /^\+\d{8,15}$/.test(x) ? x : '';
+  }
+  function authErr(m) { var e = $('#authErr'); if (e) e.textContent = m || ''; }
+  function mapErr(e) {
+    var c = (e && (e.code || e.message)) || '';
+    if (/invalid-phone/.test(c)) return 'رقم الجوال غير صحيح.';
+    if (/too-many|quota/.test(c)) return 'محاولات كثيرة، جرّب بعد قليل.';
+    if (/invalid-verification|invalid-code|code/.test(c)) return 'الرمز غير صحيح، تأكد وأعد المحاولة.';
+    if (/expired/.test(c)) return 'انتهت صلاحية الرمز، اطلب رمزاً جديداً.';
+    if (/network/.test(c)) return 'تأكد من الاتصال بالإنترنت.';
+    return 'تعذر إتمام العملية، حاول مرة أخرى.';
+  }
+  var AuthAPI = {
+    sendCode: function (phone) {
+      if (window.__AUTH_STUB) return window.__AUTH_STUB.sendCode(phone);
+      return AuthAPI.load().then(function () {
+        if (!AUTH.rv) AUTH.rv = new firebase.auth.RecaptchaVerifier('recap', { size: 'invisible' });
+        return firebase.auth().signInWithPhoneNumber(phone, AUTH.rv).then(function (c) { AUTH.conf = c; });
+      });
+    },
+    verify: function (code) {
+      if (window.__AUTH_STUB) return window.__AUTH_STUB.verify(code);
+      return AUTH.conf.confirm(code).then(function (r) { return { phone: r.user.phoneNumber }; });
+    },
+    out: function () { if (window.__AUTH_STUB) return window.__AUTH_STUB.out(); try { return firebase.auth().signOut(); } catch (e) { return Promise.resolve(); } },
+    load: function () {
+      if (AUTH.p) return AUTH.p;
+      function sc(u) { return new Promise(function (ok, no) { var t = document.createElement('script'); t.src = u; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+      AUTH.p = sc('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js')
+        .then(function () { return sc('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'); })
+        .then(function () { firebase.initializeApp(FIREBASE_CONFIG); try { firebase.auth().languageCode = 'ar'; } catch (e) {} });
+      AUTH.p.catch(function () { AUTH.p = null; });
+      return AUTH.p;
+    }
+  };
+  function applyGate() {
+    var lk = locked();
+    $$('.gate').forEach(function (g) {
+      g.classList.toggle('locked', lk);
+      var c = g.querySelector(':scope > .lockcard');
+      if (lk && !c) {
+        c = document.createElement('div'); c.className = 'lockcard';
+        c.innerHTML = '<b>🔒 ' + (g.dataset.lock || 'ميزة') + ' مقفلة</b><small>سجّل دخولك برقم جوالك لفتحها</small>';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--solid'; b.textContent = 'تسجيل الدخول';
+        b.onclick = openAuth; c.appendChild(b); g.appendChild(c);
+      } else if (!lk && c) c.remove();
+    });
+    var a = $('#acct'); if (a) { a.hidden = !(AUTH.on && AUTH.user); if (AUTH.user) $('#acctT').textContent = 'مسجّل: ' + (AUTH.user.phone || ''); }
+    if (lk) { try { if (dict && dict.active()) setMicEnabled && closeMic && closeMic(); } catch (e) {} }
+  }
+  function openAuth() { var m = $('#auth'); if (!m) return; m.hidden = false; $('#authF1').hidden = false; $('#authF2').hidden = true; authErr(''); setTimeout(function () { try { $('#authPhone').focus(); } catch (e) {} }, 50); }
+  function closeAuth() { $('#auth').hidden = true; }
+  var sending = false;
+  $('#authX').addEventListener('click', closeAuth);
+  $('#auth').addEventListener('click', function (e) { if (e.target === this) closeAuth(); });
+  $('#authBack').addEventListener('click', function () { $('#authF1').hidden = false; $('#authF2').hidden = true; authErr(''); });
+  $('#authF1').addEventListener('submit', function (e) {
+    e.preventDefault(); if (sending) return;
+    var ph = normPhone($('#authPhone').value);
+    if (!ph) { authErr('اكتب رقم جوال صحيح، مثل 05XXXXXXXX.'); return; }
+    sending = true; authErr(''); $('#authSend').disabled = true; $('#authSend').textContent = 'جارٍ الإرسال…';
+    AuthAPI.sendCode(ph).then(function () {
+      $('#authF1').hidden = true; $('#authF2').hidden = false; $('#authCode').value = ''; $('#authSub').textContent = 'أرسلنا رمزاً إلى ' + ph;
+      setTimeout(function () { try { $('#authCode').focus(); } catch (x) {} }, 50);
+    }).catch(function (er) { authErr(mapErr(er)); try { if (AUTH.rv) { AUTH.rv.clear(); AUTH.rv = null; } } catch (x) {} })
+      .then(function () { sending = false; $('#authSend').disabled = false; $('#authSend').textContent = 'إرسال الرمز'; });
+  });
+  $('#authF2').addEventListener('submit', function (e) {
+    e.preventDefault(); if (sending) return;
+    var code = toLatin($('#authCode').value).replace(/\D/g, '');
+    if (code.length < 6) { authErr('اكتب الرمز المكوّن من 6 أرقام.'); return; }
+    sending = true; authErr(''); $('#authOk').disabled = true;
+    AuthAPI.verify(code).then(function (u) {
+      AUTH.user = u || { phone: '' }; try { localStorage.setItem('dm-auth', '1'); } catch (x) {}
+      closeAuth(); applyGate(); msg('تم تسجيل الدخول، المميزات مفتوحة.', 'ok');
+      if (entered && S.abuAuto && S.micOn && dict) { wantMic = true; userStopped = false; reTries = 0; startDict(); }
+    }).catch(function (er) { authErr(mapErr(er)); })
+      .then(function () { sending = false; $('#authOk').disabled = false; });
+  });
+  $('#acctOut').addEventListener('click', function () {
+    AuthAPI.out(); AUTH.user = null; try { localStorage.removeItem('dm-auth'); } catch (x) {}
+    applyGate(); renderHist();
+  });
+  if (FIREBASE_CONFIG && !window.__AUTH_STUB) {
+    AuthAPI.load().then(function () {
+      firebase.auth().onAuthStateChanged(function (u) { AUTH.user = u ? { phone: u.phoneNumber } : null; applyGate(); });
+    }).catch(function () { applyGate(); });
+  }
+  if (window.__AUTH_STUB && window.__AUTH_STUB.user) AUTH.user = window.__AUTH_STUB.user;
+
   /* ---------- start ---------- */
   save();   // يثبّت تصفير عدد الفوز لهذه الجلسة
   render();
+  renderHist();
   renderRules();
   syncSettingsUI();
+  applyGate();
   bootCaps();
   placeSplash();
   startEmbers();
